@@ -1,15 +1,16 @@
-
+using Flashcards.InputValidation;
 namespace Flashcards.UI
 {
     class MainMenu
     {
+        private GetUserInputValidation InputValidation = new ();
         internal  void WelcomeUser()
         {
             while(true)
             {
                 DisplayMainMenu();
 
-                string input = GetuserInput("please type a number from the 0 to 4 ");
+                string input = InputValidation.GetUserInput("please type a number from the 0 to 4 ");
 
                 switch (input)
                 {
@@ -18,7 +19,7 @@ namespace Flashcards.UI
                         return;
                     case "1":
                         StackMenu stackMenu = new StackMenu();
-                        stackMenu.DisplayStackMenu();
+                        stackMenu.replayStackMenu();
                         break;
                     case "2":
                         break;
@@ -44,17 +45,5 @@ namespace Flashcards.UI
             Console.Write("Please select an option: ");
         }
 
-        private string GetuserInput(string message)
-        {
-            Console.WriteLine(message);
-            String? input = Console.ReadLine();
-
-            while(String.IsNullOrEmpty(input))
-            {
-                Console.WriteLine(message);
-                input = Console.ReadLine();
-            }
-            return input;
-        }
     }
 }
