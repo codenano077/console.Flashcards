@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using Flashcards.DataBase;
+using Flashcards.UI;
 namespace Flashcards
 {
     class Program
@@ -11,9 +12,9 @@ namespace Flashcards
             using (var connection = db.GetConnection())
             {
                 connection.Open();
-                Console.WriteLine("Database connection successful!");
-                Console.ReadLine();
             }
+            MainMenu mainMenu = new MainMenu();
+            mainMenu.WelcomeUser();
         }
     }
 }

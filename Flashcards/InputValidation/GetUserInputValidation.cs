@@ -14,5 +14,6 @@ namespace Flashcards.InputValidation
             }
             return input;
         }
+
     }
 }
