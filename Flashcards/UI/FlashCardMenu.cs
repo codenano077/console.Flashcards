@@ -74,7 +74,7 @@ namespace Flashcards.UI
                         FlashCardService.ViewFlashCards(stackId);
 
                         Console.WriteLine("\n Enter FlashCard ID To DELETE :");
-                        if(!int.TryParse(Console.ReadLine(), out int id))
+                        if(int.TryParse(Console.ReadLine(), out int id))
                         {
                             FlashCardService.DeleteFlashCard(id);
                         }

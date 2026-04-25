@@ -16,7 +16,8 @@ namespace Flashcards.UI
                 {
                     case "0":
                         Console.WriteLine("Goodbye!");
-                        return;
+                        Environment.Exit(0);
+                        break;
                     case "1":
                         StackMenu stackMenu = new StackMenu();
                         stackMenu.replayStackMenu();
@@ -26,7 +27,7 @@ namespace Flashcards.UI
                         flashCardMenu.ShowFlashCardMenu();
                         break;
                     case "3":
-                        
+
                         break;
                     case "4":
                         break;
