@@ -22,6 +22,8 @@ namespace Flashcards.UI
                         stackMenu.replayStackMenu();
                         break;
                     case "2":
+                        FlashCardMenu flashCardMenu = new FlashCardMenu();
+                        flashCardMenu.ShowFlashCardMenu();
                         break;
                     case "3":
                         break;
