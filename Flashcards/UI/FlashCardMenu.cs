@@ -1,5 +1,6 @@
 using Flashcards.InputValidation;
 using Flashcards.Services;
+using Flashcards.DTOs;
 namespace Flashcards.UI
 {
 
@@ -44,14 +45,25 @@ namespace Flashcards.UI
                         Console.WriteLine("Enter the answer\n");
                         var back = Console.ReadLine();
 
-                        if(!string.IsNullOrWhiteSpace(Front) && !string.IsNullOrWhiteSpace(back))
+                        if(string.IsNullOrWhiteSpace(Front) && !string.IsNullOrWhiteSpace(back))
                         {
-                            FlashCardService.AddFlashCard(Front, back, stackId);
+                            Console.WriteLine("Question cannot be empty. Please try again.");
+                        }
+                        else if(!string.IsNullOrWhiteSpace(Front) && string.IsNullOrWhiteSpace(back))
+                        {
+                            Console.WriteLine("Answer cannot be empty. Please try again.");
                         }
                         else
                         {
                             Console.WriteLine("Question and answer cannot be empty. Please try again.");
                         }
+                        var  createDto = new CreateFlashCardDTOs
+                        {
+                            Front = Front,
+                            Back = back,
+                            StackId = stackId
+                        };
+                        FlashCardService.AddFlashCard(createDto);
                         Console.ReadKey();
                         break;
                     case "2":
@@ -64,7 +76,7 @@ namespace Flashcards.UI
                         Console.WriteLine("\n Enter FlashCard ID To DELETE :");
                         if(!int.TryParse(Console.ReadLine(), out int id))
                         {
-                            FlashCardService.ViewFlashCards(stackId);
+                            FlashCardService.DeleteFlashCard(id);
                         }
                         else
                         {
@@ -74,37 +86,29 @@ namespace Flashcards.UI
                         }
                         break;
                     case "4":
-                        Console.Clear();
-                        Console.WriteLine("==== EDIT FLASHCARD ====\n");
-
                         FlashCardService.ViewFlashCards(stackId);
-
-                         Console.Write("\nEnter Flashcard ID to edit: ");
-
-                        if (!int.TryParse(Console.ReadLine(), out int editId))
+                        Console.WriteLine("\nEnter FlashCard ID To EDIT :");
+                        if(!int.TryParse(Console.ReadLine(), out int flashcardId))
                         {
-                            Console.WriteLine("Invalid ID!");
+                            Console.WriteLine("Invalid ID");
                             Console.ReadKey();
                             break;
-                        }       
+                        }
 
-                    Console.Write("Enter new Question: ");
-                    var newFront = Console.ReadLine();
+                        Console.WriteLine("Enter the new Question\n");
+                        var newFront = Console.ReadLine();
+                        Console.WriteLine("Enter the new answer\n");
+                        var newBack = Console.ReadLine();
 
-                    Console.Write("Enter new Answer: ");
-                    var newBack = Console.ReadLine();
+                        var updateDto = new UpdateFlashCardDTOs
+                        {
+                            Id = flashcardId,
+                            Front = newFront,
+                            Back = newBack
+                        };
 
-                    if (string.IsNullOrWhiteSpace(newFront) || string.IsNullOrWhiteSpace(newBack))
-                    {
-                        Console.WriteLine("Fields cannot be empty!");
-                    }
-                    else
-                    {
-                        FlashCardService.EditFlashCard(editId, newFront, newBack);
-                    }
-
+                        FlashCardService.EditFlashCard(updateDto);
                         Console.ReadKey();
-
                         break;
                     default:
                         Console.WriteLine("Invalid option. Please try again.");

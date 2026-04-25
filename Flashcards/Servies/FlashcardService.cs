@@ -1,12 +1,13 @@
 using Microsoft.Data.SqlClient;
 using Flashcards.DataBase;
+using Flashcards.DTOs;
 namespace Flashcards.Services
 {
     class FlashcardService
     {
         private readonly Database _db = new Database();
 
-        public void AddFlashCard(string front, string back, int StackId)
+        public void AddFlashCard(CreateFlashCardDTOs dto)
         {
 
             using (var connection = _db.GetConnection())
@@ -17,9 +18,9 @@ namespace Flashcards.Services
 
                 using( var command = new SqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@Front", front);
-                    command.Parameters.AddWithValue("@Back", back);
-                    command.Parameters.AddWithValue("@StackId", StackId);
+                    command.Parameters.AddWithValue("@Front", dto.Front);
+                    command.Parameters.AddWithValue("@Back", dto.Back);
+                    command.Parameters.AddWithValue("@StackId", dto.StackId);
 
                     command.ExecuteNonQuery();
                 }
@@ -86,25 +87,24 @@ namespace Flashcards.Services
             }
         }
 
-        public void EditFlashCard(int flasgcardId, string newFront, string newBack)
+        public void EditFlashCard(UpdateFlashCardDTOs dto)
         {
             using (var connection = _db.GetConnection())
             {
                 connection.Open();
 
                 string? query = @"UPDATE FlashCard 
-                                SET Front = @newFront,
-                                Back = @newBack
-                                WHERE Id = @flashcardId";
+                                SET Front = @front,
+                                Back = @back
+                                WHERE Id = @id";
                 
                 using(var command =  new SqlCommand(query, connection))
                 {
-                    command.Parameters.AddWithValue("@newFront", newFront);
-                    command.Parameters.AddWithValue("@newBack", newBack);
-                    command.Parameters.AddWithValue("@flashcardId", flasgcardId);
+                    command.Parameters.AddWithValue("@front", dto.Front);
+                    command.Parameters.AddWithValue("@back", dto.Back);
+                    command.Parameters.AddWithValue("@id", dto.Id);
 
                     int rows =  command.ExecuteNonQuery();
-
                     if(rows > 0)
                     {
                         Console.WriteLine("Flashcard updated successfully!");
