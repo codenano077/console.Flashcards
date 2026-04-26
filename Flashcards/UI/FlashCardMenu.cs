@@ -27,6 +27,7 @@ namespace Flashcards.UI
 
             while(true)
             {
+                Console.Clear();
                 DisplayFlashCardMenu();
                 
                 string input = InputValidation.GetUserInput("Please type a number from 0 to 4");

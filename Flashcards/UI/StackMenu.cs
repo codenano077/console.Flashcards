@@ -10,6 +10,7 @@ namespace Flashcards.UI
         {
             while (true)
             {
+                Console.Clear();
                 DisplayStackMenu();
 
                 string input = InputValidation.GetUserInput("please type a number from the 0 to 3 ");
