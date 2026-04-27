@@ -1,6 +1,7 @@
 using Flashcards.DataBase;
 using Flashcards.Models;
 using Microsoft.Data.SqlClient;
+using Spectre.Console;
 
 namespace Flashcards.Services
 {
@@ -12,29 +13,34 @@ namespace Flashcards.Services
         {
             var flashcard = GetFlashCards(stackId);
 
-            if(flashcard.Count == 0)
+            if (flashcard.Count == 0)
             {
-                Console.WriteLine("No flashcards found!");
+                AnsiConsole.MarkupLine("[red]No flashcards found![/]");
                 return;
             }
 
             int score = 0;
 
-            foreach(var card in flashcard)
+            foreach (var card in flashcard)
             {
-                Console.Clear();
-                Console.WriteLine($"Question: {card.Front}");
+                AnsiConsole.Clear();
+
+                AnsiConsole.MarkupLine($"[yellow]Question:[/] {card.Front}");
+                AnsiConsole.MarkupLine("[grey](Press Enter to reveal answer)[/]");
                 Console.ReadLine();
 
-                Console.WriteLine($"Answer: {card.Back}");
-                Console.WriteLine("Did you get it right? (y/n)");
-                string input = Console.ReadLine().ToLower();
-                if(input == "y")
+                AnsiConsole.MarkupLine($"[green]Answer:[/] {card.Back}");
+                AnsiConsole.Markup("[blue]Did you get it right? (y/n): [/]");
+                
+                string? input = Console.ReadLine()?.ToLower();
+
+                if (input == "y")
                 {
                     score++;
-                } 
+                }
             }
-            Console.WriteLine($"\n Final Score: {score}/{flashcard.Count}");
+
+            AnsiConsole.MarkupLine($"\n[bold yellow]Final Score:[/] {score}/{flashcard.Count}");
 
             SaveSession(stackId, score, flashcard.Count);
         }
@@ -47,7 +53,7 @@ namespace Flashcards.Services
             {
                 connection.Open();
 
-                string query = $"SELECT * FROM Flashcard WHERE StackId = @stackId";
+                string query = "SELECT * FROM Flashcard WHERE StackId = @stackId";
 
                 using (var command = new SqlCommand(query, connection))
                 {
@@ -55,20 +61,20 @@ namespace Flashcards.Services
 
                     using (var reader = command.ExecuteReader())
                     {
-                        while(reader.Read())
+                        while (reader.Read())
                         {
                             list.Add(new FlashCard
                             {
-                               Id = reader.GetInt32(0),
-                               Front = reader.GetString(1),
-                               Back = reader.GetString(2),
-                               StackId = reader.GetInt32(3)
+                                Id = reader.GetInt32(0),
+                                Front = reader.GetString(1),
+                                Back = reader.GetString(2),
+                                StackId = reader.GetInt32(3)
                             });
                         }
                     }
-
                 }
             }
+
             return list;
         }
 
@@ -78,7 +84,8 @@ namespace Flashcards.Services
             {
                 connection.Open();
 
-                string query = @"INSERT INTO StudySessions (Date,Score,StackId) VALUES (@Date, @Score, @StackId)";
+                string query = @"INSERT INTO StudySessions (Date, Score, StackId) 
+                                 VALUES (@Date, @Score, @StackId)";
 
                 using (var command = new SqlCommand(query, connection))
                 {
@@ -89,7 +96,8 @@ namespace Flashcards.Services
                     command.ExecuteNonQuery();
                 }
             }
-            Console.WriteLine("Study session saved successfully!");
+
+            AnsiConsole.MarkupLine("[green]Study session saved successfully![/]");
         }
 
         public void viewStudySessionData()
@@ -103,29 +111,36 @@ namespace Flashcards.Services
                     FROM StudySessions ss
                     JOIN Stack s ON ss.StackId = s.Id
                     ORDER BY ss.Date DESC";
-                using (var command =  new SqlCommand(query,connection))
-                using (var reader =  command.ExecuteReader())
+
+                using (var command = new SqlCommand(query, connection))
+                using (var reader = command.ExecuteReader())
                 {
-                    if(!reader.HasRows)
+                    if (!reader.HasRows)
                     {
-                        Console.WriteLine("NO study Sessions found");
+                        AnsiConsole.MarkupLine("[red]No study sessions found[/]");
                         Console.ReadKey();
                         return;
                     }
 
-                    Console.WriteLine("Date\t\tStack\t\tScore");
-                    Console.WriteLine("-------------------------");
+                    var table = new Table();
+                    table.AddColumn("[blue]Date[/]");
+                    table.AddColumn("[green]Stack[/]");
+                    table.AddColumn("[yellow]Score[/]");
 
-                    while(reader.Read())
+                    while (reader.Read())
                     {
                         var date = Convert.ToDateTime(reader["Date"]).ToShortDateString();
                         var stackName = reader["Name"].ToString();
                         var score = reader["Score"].ToString();
 
-                        Console.WriteLine($"{date}\t{stackName}\t\t{score}");
+                        table.AddRow(date, stackName, score);
                     }
+
+                    AnsiConsole.Write(table);
                 }
             }
+
+            Console.ReadKey();
         }
     }
 }

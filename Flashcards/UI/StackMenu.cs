@@ -1,98 +1,105 @@
 using Flashcards.InputValidation;
 using Flashcards.Services;
+using Spectre.Console;
+
 namespace Flashcards.UI
 {
     class StackMenu
     {
-        private GetUserInputValidation InputValidation = new ();
-        private StackService stackService = new ();
-        public void replayStackMenu()
+        private GetUserInputValidation InputValidation = new();
+        private StackService stackService = new();
+
+        public void ReplayStackMenu()
         {
             while (true)
             {
-                Console.Clear();
-                DisplayStackMenu();
+                AnsiConsole.Clear();
 
-                string input = InputValidation.GetUserInput("please type a number from the 0 to 3 ");
+                var choice = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>()
+                        .Title("[green]Stack Menu[/]")
+                        .AddChoices(new[]
+                        {
+                            "Create Stack",
+                            "View Stacks",
+                            "Delete Stack",
+                            "Back"
+                        }));
 
-                switch (input)
+                switch (choice)
                 {
-                    case "0":
-                        Console.WriteLine("Returning to Main Menu...");
-                        MainMenu mainMenu = new MainMenu();
-                        mainMenu.WelcomeUser();
+                    case "Back":
+                        AnsiConsole.MarkupLine("[grey]Returning to Main Menu...[/]");
+                        new MainMenu().WelcomeUser();
                         return;
-                    case "1":
-                        Console.WriteLine("Create a Stack");
-                        var name = Console.ReadLine();
-                        if(!string.IsNullOrWhiteSpace(name))
+
+                    case "Create Stack":
+                        var name = AnsiConsole.Ask<string>("[yellow]Enter stack name:[/]");
+
+                        if (!string.IsNullOrWhiteSpace(name))
                         {
                             stackService.AddStack(name);
+                            AnsiConsole.MarkupLine("[green]Stack added successfully![/]");
                         }
                         else
                         {
-                            Console.WriteLine("Stack name cannot be empty. Please try again.");
+                            AnsiConsole.MarkupLine("[red]Stack name cannot be empty[/]");
                         }
+
                         Console.ReadKey();
                         break;
-                    case "2":
-                        Console.Clear();
-                        Console.WriteLine("===== View Stacks =====\n");
+
+                    case "View Stacks":
+                        AnsiConsole.Clear();
+                        AnsiConsole.MarkupLine("[blue]===== View Stacks =====[/]\n");
+
                         stackService.viewStack();
-                        Console.WriteLine("\nPress any key to return to the Stack Menu...");
+
+                        AnsiConsole.MarkupLine("\n[grey]Press any key to return...[/]");
                         Console.ReadKey();
                         break;
-                    case "3":
-                        Console.Clear();
-                        Console.WriteLine("==== Delete Stack ====\n");
+
+                    case "Delete Stack":
+                        AnsiConsole.Clear();
+                        AnsiConsole.MarkupLine("[red]==== Delete Stack ====[/]\n");
 
                         stackService.viewStack();
-                        Console.WriteLine("\n Enter the ID to delete the stack");
 
-                        if(!int.TryParse(Console.ReadLine(), out int id))
+                        AnsiConsole.Markup("[yellow]\nEnter Stack ID to delete:[/] ");
+
+                        if (!int.TryParse(Console.ReadLine(), out int id))
                         {
-                            Console.WriteLine("Invalid ID");
+                            AnsiConsole.MarkupLine("[red]Invalid ID[/]");
                             Console.ReadKey();
                             break;
                         }
 
                         var stack = stackService.GetStackByID(id);
-                        if(stack == null)
+
+                        if (stack == null)
                         {
-                            Console.WriteLine("Stack not found");
+                            AnsiConsole.MarkupLine("[red]Stack not found[/]");
                             Console.ReadKey();
                             break;
                         }
 
-                        Console.WriteLine($"Are you sure you want to delete the stack '{stack.Name}'? (y/n)");
-                        string? confirmation = Console.ReadLine();
-                        if(confirmation.ToLower() == "y")
+                        bool confirm = AnsiConsole.Confirm(
+                            $"Are you sure you want to delete [red]{stack.Name}[/]?");
+
+                        if (confirm)
                         {
                             stackService.DeleteStack(id);
+                            AnsiConsole.MarkupLine("[green]Stack deleted successfully![/]");
                         }
                         else
                         {
-                            Console.WriteLine("Deletion cancelled.");
+                            AnsiConsole.MarkupLine("[grey]Deletion cancelled[/]");
                         }
 
-                        Console.WriteLine("\nPress any key to return to the Stack Menu...");
                         Console.ReadKey();
-                        break;
-                    default:
-                        Console.WriteLine("Invalid option. Please try again.");
                         break;
                 }
             }
-        }
-        public void DisplayStackMenu()
-        {
-            Console.WriteLine("Stack Menu");
-            Console.WriteLine("1. Create Stack");
-            Console.WriteLine("2. View Stacks");
-            Console.WriteLine("3. Delete Stack");
-            Console.WriteLine("0. Return to Main Menu");
-
-            Console.Write("Please select an option: ");
         }
     }
 }

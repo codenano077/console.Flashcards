@@ -1,105 +1,124 @@
 using Flashcards.InputValidation;
 using Flashcards.Services;
 using Flashcards.DTOs;
+using Spectre.Console;
+
 namespace Flashcards.UI
 {
-
     class FlashCardMenu
     {
-        private GetUserInputValidation InputValidation = new ();
+        private GetUserInputValidation InputValidation = new();
+
         public void ShowFlashCardMenu()
         {
-            var StackService = new StackService();
-            var FlashCardService = new FlashcardService();
+            var stackService = new StackService();
+            var flashCardService = new FlashcardService();
 
-            Console.Clear();
-            Console.WriteLine("Select a STACK");
-            StackService.viewStack();
+            AnsiConsole.Clear();
+            AnsiConsole.MarkupLine("[green]Select a STACK[/]");
 
-            Console.Write("\n enter the ID of the stack");
-            if(!int.TryParse(Console.ReadLine(),out int stackId))
+            stackService.viewStack();
+
+            AnsiConsole.Markup("[yellow]\nEnter the ID of the stack:[/] ");
+
+            if (!int.TryParse(Console.ReadLine(), out int stackId))
             {
-                Console.WriteLine("Invalid input ");
-                Console.WriteLine(stackId);
+                AnsiConsole.MarkupLine("[red]Invalid input[/]");
                 Console.ReadKey();
                 return;
             }
 
-            while(true)
+            while (true)
             {
-                Console.Clear();
-                DisplayFlashCardMenu();
-                
-                string input = InputValidation.GetUserInput("Please type a number from 0 to 4");
+                AnsiConsole.Clear();
 
-                switch (input)
+                var choice = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>()
+                        .Title("[blue]FlashCard Menu[/]")
+                        .AddChoices(new[]
+                        {
+                            "Create FlashCard",
+                            "View FlashCards",
+                            "Delete FlashCard",
+                            "Edit FlashCard",
+                            "Back"
+                        }));
+
+                switch (choice)
                 {
-                    case "0":
-                        Console.WriteLine("Returning to Main Menu...\n");
-                        MainMenu mainMenu = new MainMenu();
-                        mainMenu.WelcomeUser();
+                    case "Back":
+                        AnsiConsole.MarkupLine("[grey]Returning to Main Menu...[/]");
+                        new MainMenu().WelcomeUser();
                         return;
-                    case "1":
-                        Console.WriteLine("Enter the Question\n");
-                        var Front = Console.ReadLine();
 
-                        Console.WriteLine("Enter the answer\n");
-                        var back = Console.ReadLine();
+                    case "Create FlashCard":
+                        var front = AnsiConsole.Ask<string>("[yellow]Enter the Question:[/]");
+                        var back = AnsiConsole.Ask<string>("[yellow]Enter the Answer:[/]");
 
-                        if(string.IsNullOrWhiteSpace(Front) && !string.IsNullOrWhiteSpace(back))
+                        if (string.IsNullOrWhiteSpace(front) && !string.IsNullOrWhiteSpace(back))
                         {
-                            Console.WriteLine("Question cannot be empty. Please try again.");
+                            AnsiConsole.MarkupLine("[red]Question cannot be empty[/]");
                         }
-                        else if(!string.IsNullOrWhiteSpace(Front) && string.IsNullOrWhiteSpace(back))
+                        else if (!string.IsNullOrWhiteSpace(front) && string.IsNullOrWhiteSpace(back))
                         {
-                            Console.WriteLine("Answer cannot be empty. Please try again.");
+                            AnsiConsole.MarkupLine("[red]Answer cannot be empty[/]");
+                        }
+                        else if (string.IsNullOrWhiteSpace(front) && string.IsNullOrWhiteSpace(back))
+                        {
+                            AnsiConsole.MarkupLine("[red]Both fields cannot be empty[/]");
                         }
                         else
                         {
-                            Console.WriteLine("Question and answer cannot be empty. Please try again.");
-                        }
-                        var  createDto = new CreateFlashCardDTOs
-                        {
-                            Front = Front,
-                            Back = back,
-                            StackId = stackId
-                        };
-                        FlashCardService.AddFlashCard(createDto);
-                        Console.ReadKey();
-                        break;
-                    case "2":
-                        FlashCardService.ViewFlashCards(stackId);
-                        Console.ReadKey();
-                        break;
-                    case "3":
-                        FlashCardService.ViewFlashCards(stackId);
+                            var createDto = new CreateFlashCardDTOs
+                            {
+                                Front = front,
+                                Back = back,
+                                StackId = stackId
+                            };
 
-                        Console.WriteLine("\n Enter FlashCard ID To DELETE :");
-                        if(int.TryParse(Console.ReadLine(), out int id))
+                            flashCardService.AddFlashCard(createDto);
+                            AnsiConsole.MarkupLine("[green]Flashcard added successfully![/]");
+                        }
+
+                        Console.ReadKey();
+                        break;
+
+                    case "View FlashCards":
+                        flashCardService.ViewFlashCards(stackId);
+                        Console.ReadKey();
+                        break;
+
+                    case "Delete FlashCard":
+                        flashCardService.ViewFlashCards(stackId);
+
+                        AnsiConsole.Markup("[yellow]\nEnter FlashCard ID to delete:[/] ");
+
+                        if (int.TryParse(Console.ReadLine(), out int id))
                         {
-                            FlashCardService.DeleteFlashCard(id);
+                            flashCardService.DeleteFlashCard(id);
                         }
                         else
                         {
-                            Console.WriteLine("Invalid ID");
-                            Console.ReadKey();
-                            break;
+                            AnsiConsole.MarkupLine("[red]Invalid ID[/]");
                         }
+
+                        Console.ReadKey();
                         break;
-                    case "4":
-                        FlashCardService.ViewFlashCards(stackId);
-                        Console.WriteLine("\nEnter FlashCard ID To EDIT :");
-                        if(!int.TryParse(Console.ReadLine(), out int flashcardId))
+
+                    case "Edit FlashCard":
+                        flashCardService.ViewFlashCards(stackId);
+
+                        AnsiConsole.Markup("[yellow]\nEnter FlashCard ID to edit:[/] ");
+
+                        if (!int.TryParse(Console.ReadLine(), out int flashcardId))
                         {
-                            Console.WriteLine("Invalid ID");
+                            AnsiConsole.MarkupLine("[red]Invalid ID[/]");
                             Console.ReadKey();
                             break;
                         }
 
-                        Console.WriteLine("Enter the new Question\n");
-                        var newFront = Console.ReadLine();
-                        Console.WriteLine("Enter the new answer\n");
-                        var newBack = Console.ReadLine();
+                        var newFront = AnsiConsole.Ask<string>("[yellow]Enter new Question:[/]");
+                        var newBack = AnsiConsole.Ask<string>("[yellow]Enter new Answer:[/]");
 
                         var updateDto = new UpdateFlashCardDTOs
                         {
@@ -108,29 +127,13 @@ namespace Flashcards.UI
                             Back = newBack
                         };
 
-                        FlashCardService.EditFlashCard(updateDto);
+                        flashCardService.EditFlashCard(updateDto);
+
+                        AnsiConsole.MarkupLine("[green]Flashcard updated successfully![/]");
                         Console.ReadKey();
                         break;
-                    default:
-                        Console.WriteLine("Invalid option. Please try again.");
-                        break;
-                          
                 }
             }
         }
-
-        public void DisplayFlashCardMenu()
-        {
-            Console.WriteLine("FlashCard Menu");
-            Console.WriteLine("1. Create FlashCard");
-            Console.WriteLine("2. View FlashCards");
-            Console.WriteLine("3. Delete FlashCard");
-            Console.WriteLine("4. Edit FlashCard");
-            Console.WriteLine("0. Return to Stack Menu");
-
-            Console.Write("Please select an option: ");
-        }
-
-        
     }
 }

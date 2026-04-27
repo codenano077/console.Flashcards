@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Flashcards.DataBase;
 using Flashcards.DTOs;
+using Spectre.Console;
 namespace Flashcards.Services
 {
     class FlashcardService
@@ -26,7 +27,7 @@ namespace Flashcards.Services
                 }
             }
 
-            Console.WriteLine("Flashcard added successfully!");
+            AnsiConsole.MarkupLine("[green]Flashcard added successfully![/]");
         }
 
         public void ViewFlashCards(int stackId)
@@ -45,17 +46,26 @@ namespace Flashcards.Services
                     {
                         if(!reader.HasRows)
                         {
-                            Console.WriteLine("No Flashcards found");
+                           AnsiConsole.MarkupLine("[red]No Flashcards found[/]");
                             return;
                         }
 
-                        while(reader.Read())
+                        var table = new Table();
+
+                        table.AddColumn("[blue]ID[/]");
+                        table.AddColumn("[yellow]Question[/]");
+                        table.AddColumn("[green]Answer[/]");
+
+                        while (reader.Read())
                         {
-                            Console.WriteLine($"ID: {reader["ID"]}");
-                            Console.WriteLine($"Q: {reader["Front"]}");
-                            Console.WriteLine($"A: {reader["Back"]}");
-                            Console.WriteLine("----------------------");
+                            table.AddRow(
+                                reader["Id"].ToString(),
+                                reader["Front"].ToString(),
+                                reader["Back"].ToString()
+                            );
                         }
+
+                        AnsiConsole.Write(table);
                     }
                 }
             }
@@ -77,11 +87,11 @@ namespace Flashcards.Services
 
                     if(rows > 0)
                     {
-                        Console.WriteLine("Flashcard deleted sucessfully!");
+                        AnsiConsole.MarkupLine("[green]Flashcard deleted sucessfully![/]");
                     }
                     else
                     {
-                        Console.WriteLine("Flashcard not found.");
+                        AnsiConsole.MarkupLine("[red]Flashcard not found.[/]");
                     }
                 }
             }
@@ -107,11 +117,11 @@ namespace Flashcards.Services
                     int rows =  command.ExecuteNonQuery();
                     if(rows > 0)
                     {
-                        Console.WriteLine("Flashcard updated successfully!");
+                        AnsiConsole.MarkupLine("[green]Flashcard updated sucessfully!");
                     }
                     else
                     {
-                        Console.WriteLine("Flashcard not found.");
+                        AnsiConsole.MarkupLine("[red]Flashcard not found.[/]");
                     }
                     
                 }

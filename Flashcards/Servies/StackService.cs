@@ -1,6 +1,7 @@
 using Microsoft.Data.SqlClient;
 using Flashcards.DataBase;
 using Flashcards.Models;
+using Spectre.Console;
 namespace Flashcards.Services
 {
     class StackService
@@ -20,12 +21,10 @@ namespace Flashcards.Services
 
                     try
                     {
-                        command.ExecuteNonQuery();
-                        Console.WriteLine("Stack added successfully.");
-                    }
+                        command.ExecuteNonQuery();                    }
                     catch (Exception ex)
                     {
-                        Console.WriteLine("stack with this name already exists.");
+                        AnsiConsole.MarkupLine("[red]stack with this name already exists.[/]\n");
                     }
                 }
             }
@@ -45,11 +44,11 @@ namespace Flashcards.Services
                     int rowsAffected = command.ExecuteNonQuery();
                     if(rowsAffected > 0)
                     {
-                        Console.WriteLine("Stack deleted successfully.");
+                        AnsiConsole.MarkupLine("[green]Stack deleted successfully.[/]");
                     }
                     else
                     {
-                        Console.WriteLine("Stack not found.");
+                        AnsiConsole.MarkupLine("[red]Stack not found.[/]");
                     }
 
                 }
@@ -99,16 +98,42 @@ namespace Flashcards.Services
                     {
                         if(!reader.HasRows)
                         {
-                            Console.WriteLine("No Stacks available.");
+                            AnsiConsole.MarkupLine("[red]No Stacks available.[/]");
                             return;
                         }
                         while (reader.Read())
                         {
-                            Console.WriteLine($"ID: {reader.GetInt32(0)}, Name: {reader.GetString(1)}");
+                            AnsiConsole.MarkupLine($"[blue]ID:[/] {reader.GetInt32(0)}  [green]Name:[/] {reader.GetString(1)}");                        
                         }
                     }
                 }
             }
+        }
+
+        public Stack GetAllStacks()
+        {
+            using (var connection = _db.GetConnection())
+            {
+                connection.Open();
+
+                string query = "SELECT * FROM Stack";
+
+                using (var command = new SqlCommand(query,connection))
+                {
+                    using(var Reader = command.ExecuteReader())
+                    {
+                        if(Reader.Read())
+                        {
+                            return new Stack
+                            {
+                                Id = Reader.GetInt32(0),
+                                Name = Reader.GetString(1)
+                            };
+                        }
+                    }
+                }
+            }
+            return null;
         }
     }
 }

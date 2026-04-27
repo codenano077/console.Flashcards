@@ -1,5 +1,7 @@
 using Flashcards.InputValidation;
+using Flashcards.Models;
 using Flashcards.Services;
+using Spectre.Console;
 namespace Flashcards.UI
 {
     class MainMenu
@@ -16,42 +18,41 @@ namespace Flashcards.UI
 
             while(true)
             {
-                Console.Clear();
-                DisplayMainMenu();
+                AnsiConsole.Clear();
+                AnsiConsole.Write(
+                    new FigletText("Flashcards")
+                        .Centered()
+                        .Color(Color.Green));
+                
+                string choice = DisplayMainMenu();
 
-                string input = InputValidation.GetUserInput("please type a number from the 0 to 4 ");
-
-                switch (input)
+                switch (choice)
                 {
-                    case "0":
-                        Console.WriteLine("Goodbye!");
+                    case "Exit":
+                        AnsiConsole.Markup("[red]Goodbye![/]");
+                        Console.ReadKey();
                         Environment.Exit(0);
                         break;
-                    case "1":
-                        stackMenu.replayStackMenu();
+                    case "Manage Stacks":
+                        stackMenu.ReplayStackMenu();
                         break;
-                    case "2":
-                        
+                    case "Manage Flashcards":
                         flashCardMenu.ShowFlashCardMenu();
                         break;
-                    case "3":
+                    case "Study":
                         Console.Clear();
-                        Console.WriteLine("Select stack\n"); 
-                        
-                        stackService.viewStack();
+                        var stacks = stackService.GetAllStacks();
 
-                        Console.WriteLine("\nEnter Stack ID");
-                        if(int.TryParse(Console.ReadLine(),out int stackid))
-                        {
-                            studyService.StudySession(stackid);
-                        }
-                        else
-                        {
-                            Console.WriteLine("Inavalid Id ");
-                        }
-                        Console.ReadKey();
+                        var select = AnsiConsole.Prompt(
+                            new SelectionPrompt<Stack>()
+                                .Title("[green]Select a stack[/]")
+                                .UseConverter(s => $"{s.Id}. {s.Name}")
+                                .AddChoices(stacks));
+
+                        int stackId = select.Id;
+                        studyService.StudySession(stackId);
                         break;
-                    case "4":
+                    case "view study Sessions":
                         studyService.viewStudySessionData();
                         Console.ReadKey();
                         break;
@@ -61,16 +62,21 @@ namespace Flashcards.UI
                 }
             }
         }
-        public void DisplayMainMenu()
+        public string DisplayMainMenu()
         {
-            Console.WriteLine("Welcome to Flashcards!");
-            Console.WriteLine("0. Exit");
-            Console.WriteLine("1. Manage Stacks");
-            Console.WriteLine("2. Manage Flashcards");
-            Console.WriteLine("3. Study Flashcards");
-            Console.WriteLine("4. View Study Session Data");
-
-            Console.Write("Please select an option: ");
+            var choice = AnsiConsole.Prompt(
+                new SelectionPrompt<string>()
+                    .Title("[yellow] Select an option[/]")
+                    .AddChoices(new[]
+                    {
+                        "Manage Stacks",
+                        "Manage Flashcards",
+                        "Study",
+                        "view study Sessions",
+                        "Exit"
+                    })
+            );
+            return choice;
         }
 
     }
